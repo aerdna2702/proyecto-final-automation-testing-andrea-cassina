@@ -2,7 +2,7 @@ import csv
 import json
 import phatlib
 
-def leer_csv_login(datos/login.csv):
+def leer_csv_login(ruta_archivo):
     """
     Lee el archivos CSV de credenciales de login
     Retoma lista de tuplas para pytest.markparametrize
@@ -33,3 +33,10 @@ def leer_json_produtos(ruta_archivo):
     nombres = [producto['nombre'] for producto in productos]
 
     return nombres
+
+    
+# Ejemplo de uso
+if __name__ == "__main__":
+    casos = leer_csv_login('datos/login.csv')
+    print(casos)
+    # Resultado: [('standard_user', 'secret_sauce', True), ...]
