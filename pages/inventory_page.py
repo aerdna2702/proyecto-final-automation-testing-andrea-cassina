@@ -1,6 +1,7 @@
 """
 Página del inventario.
 """
+import importlib
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
@@ -33,6 +34,21 @@ class InventoryPage:
         primer_boton.click()
         return self
 
+    def agregar_producto_por_nombre(self, nombre_producto):
+        """Añade un producto al carrito por su nombre."""
+        productos = self.driver.find_elements(*self._PRODUCTS)
+        for producto in productos:
+            nombre = producto.find_element(By.CLASS_NAME, "inventory_item_name").text
+            if nombre == nombre_producto:
+                boton_agregar = producto.find_element(By.CSS_SELECTOR, "button[data-test*='add-to-cart']")
+                boton_agregar.click()
+
+                # Esperar a que el contador del carrito se actualice
+                self.wait.until(EC.presence_of_element_located(self._CART_BADGE))
+
+                return self
+        raise ValueError(f"Producto '{nombre_producto}' no encontrado en el inventario.")
+
     def obtener_contador_carrito(self):
         """Obtiene el número de productos en el carrito."""
         try:
@@ -44,9 +60,8 @@ class InventoryPage:
     def ir_al_carrito(self):
         """Navega a la página del carrito."""
         self.driver.find_element(*self._CART_LINK).click()
-        #Importación lazy para evitar dependencias circulares
-        from pages.cart_page import CartPage
-        return CartPage(self.driver)
+        cart_page_module = importlib.import_module("pages.cart_page")
+        return cart_page_module.CartPage(self.driver)
 
     def hacer_logout(self):
         """Cierra la sesión del usuario."""
@@ -55,5 +70,5 @@ class InventoryPage:
             EC.element_to_be_clickable(self._LOGOUT_LINK)
         )
         logout_link.click()
-        from pages.login_page import LoginPage
-        return LoginPage(self.driver)
+        login_page_module = importlib.import_module("pages.login_page")
+        return login_page_module.LoginPage(self.driver)
