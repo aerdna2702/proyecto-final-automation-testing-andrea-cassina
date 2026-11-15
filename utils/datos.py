@@ -1,6 +1,10 @@
+"""
+Módulo con utilidades para leer archivos de datos
+CSV y JSON para pruebas automatizadas.
+"""
 import csv
 import json
-import phatlib
+import pathlib
 
 def leer_csv_login(ruta_archivo):
     """
@@ -34,9 +38,10 @@ def leer_json_produtos(ruta_archivo):
 
     return nombres
 
-    
+
 # Ejemplo de uso
 if __name__ == "__main__":
     casos = leer_csv_login('datos/login.csv')
     print(casos)
+    # Resultado: [('standard_user', 'secret_sauce', True), ...]
     # Resultado: [('standard_user', 'secret_sauce', True), ...]
