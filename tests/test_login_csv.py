@@ -1,3 +1,6 @@
+"""
+Pruebas parametrizadas de login utilizando datos de archivo login.csv.
+"""
 import pytest
 from pages.login_page import LoginPage
 from pages.inventory_page import InventoryPage
@@ -33,7 +36,7 @@ def test_login_desde_csv(driver, usuario, clave, debe_funcionar, descripcion):
         inventory_page = InventoryPage(driver)
         titulo = inventory_page.obtener_titulo()
         assert titulo == "Products", f"Título incorrecto: {titulo}"
-        print(f"✅ Login exitoso - llegó al inventario")
+        print("✅ Login exitoso - llegó al inventario")
     else:
         # Login fallido: debe mostrar error
         assert login_page.esta_error_visible(), f"No se mostró error para {usuario}"
@@ -53,5 +56,5 @@ def test_login_usuario_valido_smoke(driver):
     login_page.abrir()
     login_page.login_completo("standard_user", "secret_sauce")
 
-    assert "inventory.html" in driver,current_url
+    assert "inventory.html" in driver.current_url
     print("✅ Test de smoke de login pasó correctamente")

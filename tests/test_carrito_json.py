@@ -1,3 +1,7 @@
+"""
+Pruebas parametrizadas de carrito utilizando datos de archivo productos.json
+"""
+
 import pytest
 from pages.login_page import LoginPage
 from pages.inventory_page import InventoryPage
@@ -23,12 +27,12 @@ def usuario_logueado(driver):
 
 
 @pytest.mark.parametrize("producto", PRODUCTOS)
-def test_agragar_producto_desde_json(usuario_logueado, producto):
+def test_agregar_producto_desde_json(usuario_logueado, producto):
     """
     Test que agrega cada producto del JSON al carrito
     """
     inventory_page = usuario_logueado
-    nombre_producto = producto["nombre"]
+    nombre_producto = producto
 
     print(f"\n🛒 Agregando producto: {nombre_producto}")
 
@@ -45,11 +49,11 @@ def test_agragar_producto_desde_json(usuario_logueado, producto):
 
     assert contador_final == contador_inicial + 1, (
         f"El contador no se incrementó correctamente para {nombre_producto}"
-    
-    print(f"✅ Producto agregado correctamente")
+    )
+    print("✅ Producto agregado correctamente")
 
 
-    
+
 
 
 @pytest.mark.smoke

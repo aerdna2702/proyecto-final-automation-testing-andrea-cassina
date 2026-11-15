@@ -19,7 +19,7 @@ def leer_csv_login(ruta_archivo):
         for fila in lector:
             # Convertir string 'True'/'False' a booleano
             debe_funcionar = fila['debe_funcionar'].lower() == 'true'
-            datos.append((fila['usuario'], fila['clave'], debe_funcionar))
+            datos.append((fila['usuario'], fila['clave'], debe_funcionar, fila['descripcion']))
 
     return datos
 
