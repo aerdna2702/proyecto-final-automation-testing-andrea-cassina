@@ -1,14 +1,20 @@
+"""
+Página de login para automatización de pruebas.
+"""
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
+from selenium.common.exceptions import TimeoutException
+
 
 class LoginPage:
-    # 1. IDENTIDAD DE LA PÁGINA
-    # URL absoluta de la página de login
+    """
+    Página de login para automatización de pruebas.
+    """
+
     URL = "https://www.saucedemo.com/"
 
-
-    # 2. LOCATORS (privados y centralizados)
+    # LOCATORS (privados y centralizados)
     _USER_INPUT = (By.ID, "user-name")
     _PASS_INPUT = (By.ID, "password")
     _LOGIN_BUTTON = (By.ID, "login-button")
@@ -16,14 +22,13 @@ class LoginPage:
 
     def __init__(self, driver):
         """
-        3. INYECCIÓN DE DEPENDENCIAS
+        INYECCIÓN DE DEPENDENCIAS
         Recibe la instancia de WebDriver desde conftest.py
         """
         self.driver = driver
-        self.wait = WebDriverWait (driver, 10)
+        self.wait = WebDriverWait(driver, 10)
 
-
-    # 4. MÉTODOS DE NAVEGACIÓN Y ACCIÓN
+    # MÉTODOS DE NAVEGACIÓN Y ACCIÓN
     def abrir(self):
         """Carga la URL de login en el navegador."""
         self.driver.get(self.URL)
@@ -32,7 +37,7 @@ class LoginPage:
     def completar_usuario(self, usuario):
         """Escribe el nombre de usuario."""
         campo = self.wait.until(EC.visibility_of_element_located(self._USER_INPUT))
-        campo.clear() # Limpia antes de escribir
+        campo.clear()
         campo.send_keys(usuario)
         return self
 
@@ -47,29 +52,28 @@ class LoginPage:
         """Hace clic en el botón Login."""
         self.driver.find_element(*self._LOGIN_BUTTON).click()
         return self
-    
+
     def login_completo(self, usuario, clave):
-        """Método de convivnecia para hacer login completo."""
+        """Método de convivencia para hacer login completo."""
         self.completar_usuario(usuario)
         self.completar_clave(clave)
         self.hacer_clic_login()
         return self
 
-
-    # 5. MÉTODOS DE VERIFICACIÓN
+    # MÉTODOS DE VERIFICACIÓN
     def esta_error_visible(self) -> bool:
         """
         Comprueba si aparece un mensaje de error en la página
         tras un intento de login fallido.
         """
         try:
-            self.wait.until (EC.visibility_of_element_located(self._ERROR_MESSAGE))
+            self.wait.until(EC.visibility_of_element_located(self._ERROR_MESSAGE))
             return True
-        except:
+        except TimeoutException:
             return False
 
     def obtener_mensaje_error(self) -> str:
-        """Obtiene el texto del mensaje de errror."""
+        """Obtiene el texto del mensaje de error."""
         if self.esta_error_visible():
             return self.driver.find_element(*self._ERROR_MESSAGE).text
         return ""
