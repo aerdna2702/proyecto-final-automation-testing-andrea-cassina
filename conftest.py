@@ -1,5 +1,4 @@
 import pytest
-import time
 from selenium import webdriver
 from selenium.webdriver.chrome.service import Service
 from selenium.webdriver.chrome.options import Options
@@ -19,5 +18,4 @@ def driver():
 
     yield driver
 
-    time.sleep(1) # Para ver el resultado final
     driver.quit()

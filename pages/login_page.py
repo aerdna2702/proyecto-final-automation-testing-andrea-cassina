@@ -29,14 +29,14 @@ class LoginPage:
         self.driver.get(self.URL)
         return self
 
-    def completar_usuario(self, usuario: str):
+    def completar_usuario(self, usuario):
         """Escribe el nombre de usuario."""
         campo = self.wait.until(EC.visibility_of_element_located(self._USER_INPUT))
         campo.clear() # Limpia antes de escribir
         campo.send_keys(usuario)
         return self
 
-    def completar_clave(self, clave: str):
+    def completar_clave(self, clave):
         """Escribe la contraseña."""
         campo = self.driver.find_element(*self._PASS_INPUT)
         campo.clear()
