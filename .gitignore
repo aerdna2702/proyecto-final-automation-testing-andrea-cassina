@@ -1,5 +1,8 @@
 venv/
+.venv/
 __pycache__/
 .pytest_cache/
-reports/*.htlm
+reports/*.html
 reports/*.png
+reports/screens
+logs/*.log

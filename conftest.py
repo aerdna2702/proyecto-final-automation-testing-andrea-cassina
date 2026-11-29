@@ -2,10 +2,28 @@
 Archivo de configuración para pytest.
 """
 
+import pathlib
 import pytest
+import pytest_html
 from selenium.webdriver.chrome.webdriver import WebDriver
 from selenium.webdriver.chrome.service import Service
 from selenium.webdriver.chrome.options import Options
+
+
+# Carpeta donde guardamos las capturas
+target = pathlib.Path("reports/screens")
+target.mkdir(parents=True, exist_ok=True)
+
+
+def pytest_html_report_title(report):
+    """Define el título personalizado del reporte HTML."""
+    report.title = "TalentoLab - Resumen de ejecución"
+
+def pytest_metadata(metadata):
+    """Agrega metadata de autor y proyecto al reporte."""
+    metadata["Autor"] = "Andrea CASSINA"
+    metadata["Proyecto"] = "TalentoLab - Suite UI + API"
+
 
 @pytest.fixture(scope="function")
 def driver():
@@ -29,3 +47,37 @@ def driver():
     yield driver
 
     driver.quit()
+
+
+def pytest_html_results_table_header(cells):
+    """Añade una columna 'URL' justo después de 'Test ID'"""
+    cells.insert(2, "URL")
+    cells.insert(3, "Browser")
+    cells.insert(4, "Environment")
+
+def pytest_html_results_table_row(report, cells):
+    """Rellena la columna con la URL almacenada en el atributo 'page_url."""
+    cells.insert(2, getattr(report, 'page_url', '-'))
+    cells.insert(3, getattr(report, 'browser_name', '-'))
+    cells.insert(4, getattr(report, 'environment', '-'))
+
+
+@pytest.hookimpl(tryfirst=True, hookwrapper=True)
+def pytest_runtest_makereport(item, call):
+    """Guarda la URL, saca captura en disco y la adjunta al reporte sin falla un test UI"""
+    outcome = yield
+    report = outcome.get_result()
+
+    if report.when == "call" and report.failed:
+        driver = item.funcargs.get("driver")
+
+        if driver:
+            file_name = target / f"{item.name}.png"
+            driver.save_screenshot(str(file_name))
+
+            if hasattr(report, 'extra'):
+                report.extra.append({
+                                    'name': 'screenshot',
+                                    'format': 'image',
+                                    'content': str(file_name)
+                                    })
