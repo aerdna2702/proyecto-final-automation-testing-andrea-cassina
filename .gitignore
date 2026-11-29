@@ -6,3 +6,4 @@ reports/*.html
 reports/*.png
 reports/screens
 logs/*.log
+reports/*.json

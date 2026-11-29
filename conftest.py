@@ -50,16 +50,19 @@ def driver():
 
 
 def pytest_html_results_table_header(cells):
-    """Añade una columna 'URL' justo después de 'Test ID'"""
-    cells.insert(2, "URL")
-    cells.insert(3, "Browser")
-    cells.insert(4, "Environment")
+    """Añade las columnas URL, Browser y Environment."""
+    cells.insert(2, "<th>URL</th>")
+    cells.insert(3, "<th>Browser</th>")
+    cells.insert(4, "<th>Environment</th>")
 
 def pytest_html_results_table_row(report, cells):
-    """Rellena la columna con la URL almacenada en el atributo 'page_url."""
-    cells.insert(2, getattr(report, 'page_url', '-'))
-    cells.insert(3, getattr(report, 'browser_name', '-'))
-    cells.insert(4, getattr(report, 'environment', '-'))
+    """Rellena las columnas personalizadas paa cada test."""
+    url = getattr(report, "url", '---')
+    browser = getattr(report, "browser", "---")
+    environment = getattr(report, "environment", "---")
+    cells.insert(2, f"<td>{url}</td>")
+    cells.insert(3, f"<td>{browser}</td>")
+    cells.insert(4, f"<td>{environment}</td>")
 
 
 @pytest.hookimpl(tryfirst=True, hookwrapper=True)
