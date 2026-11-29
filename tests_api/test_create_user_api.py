@@ -17,7 +17,10 @@ CASOS_CREACION = [
 @pytest.mark.api
 @pytest.mark.parametrize("payload", CASOS_CREACION)
 def test_create_user(payload):
-    r = requests.post(CREATE_URL, json=payload)
+    """
+    Valida la creación de usuarios con datos aleatorios via POST.
+    """
+    r = requests.post(CREATE_URL, json=payload, timeout=10)
 
     assert r.status_code == 201 # Created
 
