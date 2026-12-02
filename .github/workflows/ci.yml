@@ -8,37 +8,26 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
 
     env:
       PYTHON_VERSION: '3.12'
-      PIP_CACHE: ~/.cache/pip
 
     steps:
       - name: Checkout código
         uses: actions/checkout@v4
 
-      - name: Cache dependencias
-        uses: actions/cache@v4
-        with:
-          path: ${{ env.PIP_CACHE }}
-          key: ${{ runner.os }}-pip-${{ hashFiles('**/requirements.txt') }}
-
       - name: Instalar Python ${{ env.PYTHON_VERSION }}
         uses: actions/setup-python@v5
         with:
           python-version: ${{ env.PYTHON_VERSION }}
+          cache: 'pip'
 
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Install Chrome
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y google-chrome-stable
-
       - name: Create reports directory
-        run: mkdir -p reports logs
+        run: python -c "import os; os.makedirs('reports', exist_ok=True); os.makedirs('logs', exist_ok=True)"
 
       - name: Run Pytest (UI + API)
         run: pytest tests/ tests_api/ -v --html=reports/pytest_report.html --self-contained-html
