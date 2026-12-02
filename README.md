@@ -7,7 +7,6 @@ El objetivo de este proyecto es automatizar pruebas de software integrales combi
 - **Pruebas BDD (Behave + Gherkin):** Escenarios legibles en lenguaje natural (`login.feature` y `cart.feature`) conectados con los Page Objects existentes, hooks globales con captura automática de pantalla ante fallos y ejecución integrada mediante un wrapper en Pytest.
 
 
-
 ## 💻 Tecnologías Utilizadas
 - 🐍 **Python**: Lenguaje de programación principal.
 - 🧪 **Pytest**: Framework utilizado para la estructuración, parametrización y ejecución de pruebas mediante marcadores.
@@ -18,6 +17,36 @@ El objetivo de este proyecto es automatizar pruebas de software integrales combi
 - 🏗️ **Page Object Model (POM)**: Patrón de diseño para separar la lógica de los tests de los elementos de la interfaz.
 - 📊 **Data-Driven Testing (DDT)**: Ejecución parametrizada consumiendo archivos `CSV` y `JSON`.
 - 🐙 **Git y GitHub**: Control de versiones y alojamiento del código fuente.
+
+
+## 📂 Estructura de del Proyecto
+```text
+proyecto-final-automation-testing-andrea-cassina/
+├── .github/
+│   └── workflows/
+│       └── ci.yml                 # Pipeline de CI/CD en GitHub Actions
+├── assets/                        # Recursos estáticos para reportes
+├── datos/                         # Archivos externos para DDT (CSV / JSON)
+├── features/                      # Suite BDD con Behave y Gherkin
+│   ├── steps/                     # Step definitions (login_steps.py, cart_steps.py)
+│   ├── environment.py             # Hooks globales y capturas ante fallos en BDD
+│   ├── login.feature              # Escenarios @smoke de autenticación
+│   └── cart.feature               # Escenarios @regression de carrito
+├── logs/
+│   └── suite.log                  # Registro detallado de ejecución y depuración
+├── pages/                         # Clases Page Object Model (LoginPage, InventoryPage, etc.)
+├── reports/                       # Reportes HTML, JSON y carpeta screens/ con capturas
+├── tests/                         # Pruebas de interfaz de usuario (UI - SauceDemo)
+├── tests_api/                     # Pruebas de API REST (ReqRes / JSONPlaceholder)
+├── tests_behave/
+│   └── test_behave_suite.py       # Wrapper de Pytest para ejecutar Behave por tags
+├── utils/                         # Utilidades (lectura de datos, helpers, logger)
+├── behave.ini                     # Configuración de Behave
+├── conftest.py                    # Fixtures globales, WebDriver y hooks de reporte HTML
+├── pytest.ini                     # Configuración de Pytest, markers y logging
+└── requirements.txt               # Dependencias del proyecto
+```
+
 
 ## ⚙️ Instrucciones de Instalación
 1. Clonar el repositorio en la máquina local:
@@ -36,6 +65,7 @@ El objetivo de este proyecto es automatizar pruebas de software integrales combi
     ```bash
     pip install -r requirements.txt
     ```
+
 
 ## ▶️ Ejecución de las Pruebas
 Abri la terminal raiz del proyecto (con el entorno virtual activado) y ejecutá el comando según lo que necesites probar:
@@ -75,3 +105,15 @@ Abri la terminal raiz del proyecto (con el entorno virtual activado) y ejecutá 
     ```bash
     pytest --html=reports/reporte.html --self-contained-html -v
     ```
+
+
+## 📈 Interpretación de los Reportes Generados
+Al finalizar la ejecución, el framework genera distintos artefactos para analizar los resultados:
+
+- **Reporte HTML (`reports/report.html` o `reports/behave_report.html`):**
+  - **Resumen superior (Summary):** Muestra la cantidad total de pruebas ejecutadas, tiempo total y filtros interactivos para ver solo tests *Passed*, *Failed*, *Skipped* o *Errors*.
+  - **Tabla de resultados:** Detalla cada caso de prueba con su estado, columnas personalizadas (`URL`, `Browser`, `Environment`) y duración individual.
+  - **Evidencia ante fallos:** Al hacer clic en un test fallido se despliega el detalle del error (*traceback*) junto con la **captura de pantalla incrustada** automáticamente.
+- **Reportes BDD en JSON (`reports/behave.json`):** Contienen el resultado estructurado de cada *Feature*, *Scenario* y *Step* ejecutado con Behave.
+- **Archivo de Logs (`logs/suite.log`):** Registra cronológicamente cada paso clave de la ejecución (inicio de WebDriver, navegación, peticiones API y errores) con fecha, hora y nivel (`INFO`, `WARNING`, `ERROR`) para facilitar la depuración.
+- **Artefactos en GitHub Actions:** En cada *push* o *Pull Request*, el pipeline `CI TalentoLab` guarda automáticamente los reportes HTML y `suite.log` como archivos descargables por 90 días.
