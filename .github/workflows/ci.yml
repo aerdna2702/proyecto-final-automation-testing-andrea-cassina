@@ -36,13 +36,17 @@ jobs:
       - name: Install dependencies 
         run: pip install -r requirements.txt
 
-      # 5 Ejecutar tests UI + API + BDD
+      # 5 Instalar Google Chrome para Selenium/Behave
+      - name: Install Google Chrome 
+        uses: browser-actions/setup-chrome@v1
+
+      # 6 Ejecutar tests UI + API + BDD
       - name: Run Pytest & Behave 
         run: | 
           pytest tests/ tests_api/ -v --html=reports/pytest_report.html --self-contained-html 
           behave -f json -o reports/behave.json -f pretty
 
-      # 6 · Subir artefactos (reportes + logs) 
+      # 7 · Subir artefactos (reportes + logs) 
       - name: Upload HTML report 
         uses: actions/upload-artifact@v4 
         with: 
