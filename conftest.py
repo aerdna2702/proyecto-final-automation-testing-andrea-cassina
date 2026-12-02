@@ -1,8 +1,9 @@
 """
 Archivo de configuración para pytest.
 """
-
+import os
 import pathlib
+from datetime import datetime
 import pytest
 import pytest_html
 from selenium.webdriver.chrome.webdriver import WebDriver
@@ -29,10 +30,10 @@ def pytest_metadata(metadata):
 def driver():
     """Fixture que proporciona un WebDriver configurado"""
     chrome_options = Options()
-    # chrome_options.add_argument("--headless") # Para CI/CD
+    chrome_options.add_argument("--headless=new") # Para CI/CD
+    chrome_options.add_argument("--window-size=1920,1080")
     chrome_options.add_argument("--no-sandbox") # Para entornos de contenedores
     chrome_options.add_argument("--disable-dev-shm-usage") # Para entornos de contenedores
-   # chrome_options.add_argument("--incognito")
     chrome_options.add_experimental_option("prefs", {
     "credentials_enable_service": False,
     "profile.password_manager_enabled": False,
@@ -67,20 +68,25 @@ def pytest_html_results_table_row(report, cells):
 
 @pytest.hookimpl(tryfirst=True, hookwrapper=True)
 def pytest_runtest_makereport(item, call):
-    """Guarda la URL, saca captura en disco y la adjunta al reporte sin falla un test UI"""
+    """Guarda la URL, saca captura en disco y la adjunta al reporte si falla un test UI"""
     outcome = yield
     report = outcome.get_result()
+    extras = getattr(report, 'extras', [])
 
     if report.when == "call" and report.failed:
         driver = item.funcargs.get("driver")
+        report.environment = "CI" if os.getenv("CI") else "Local"
 
         if driver:
-            file_name = target / f"{item.name}.png"
-            driver.save_screenshot(str(file_name))
+            report.url = driver.current_url
+            report.browser = "Chrome"
 
-            if hasattr(report, 'extra'):
-                report.extra.append({
-                                    'name': 'screenshot',
-                                    'format': 'image',
-                                    'content': str(file_name)
-                                    })
+            if report.failed:
+                timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+                test_name = item.name.replace("[", "_").replace("]", "").replace("/", "_")
+                file_name = target / f"{test_name}_{timestamp}.png"
+                driver.save_screenshot(str(file_name))
+
+                extras.append(pytest_html.extras.png(driver.get_screenshot_as_base64()))
+
+    report.extras = extras            
