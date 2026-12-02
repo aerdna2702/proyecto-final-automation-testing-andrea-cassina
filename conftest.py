@@ -34,6 +34,7 @@ def driver():
     chrome_options.add_argument("--window-size=1920,1080")
     chrome_options.add_argument("--no-sandbox") # Para entornos de contenedores
     chrome_options.add_argument("--disable-dev-shm-usage") # Para entornos de contenedores
+    chrome_options.add_argument("--disable-gpu") # Evita crashes de renderizado en Linux headless
     chrome_options.add_experimental_option("prefs", {
     "credentials_enable_service": False,
     "profile.password_manager_enabled": False,
