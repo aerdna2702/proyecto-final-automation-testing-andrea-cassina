@@ -106,6 +106,10 @@ Abri la terminal raiz del proyecto (con el entorno virtual activado) y ejecutá 
     pytest --html=reports/reporte.html --self-contained-html -v
     ```
 
+### Ejemplo de captura ante fallo
+
+<img width="782" height="439" alt="test_fallo_captura_pantalla_2026-12-03_22-00-56" src="https://github.com/user-attachments/assets/a99100ad-b1f8-4f1f-9c54-c0dcbfb0fb0e" />
+
 
 ## 📈 Interpretación de los Reportes Generados
 Al finalizar la ejecución, el framework genera distintos artefactos para analizar los resultados:
